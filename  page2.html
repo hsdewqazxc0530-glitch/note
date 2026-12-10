@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>工程工料單 - 恆-最終版</title>
+<style>
+  :root {
+    --bg-main: #0b111e;
+    --bg-card: #131c2e;
+    --bg-input: #0e1624;
+    --border-color: #23324d;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --accent-blue: #3b82f6;
+    --btn-primary-bg: #1e3a5f;
+    --btn-primary-border: #2d5282;
+    --btn-primary-text: #bfdbfe;
+    --btn-success-bg: #143d36;
+    --btn-success-border: #1e594f;
+    --btn-success-text: #a7f3d0;
+    --btn-secondary-bg: #1a2436;
+    --btn-secondary-border: #2b3a54;
+    --btn-secondary-text: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 14px 12px 96px 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    line-height: 1.45;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+
+  .header-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .version-badge {
+    background-color: #172a46;
+    color: #7dd3fc;
+    border: 1px solid #264673;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 12px;
+    padding-left: 8px;
+    border-left: 3px solid var(--accent-blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  input[type="text"],
+  select,
+  textarea {
+    width: 100%;
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 15px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 14px;
+    padding-right: 26px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent-blue);
+  }
+
+  .custom-box {
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: opacity 0.15s;
+    text-align: center;
+  }
+
+  .btn:active {
+    opacity: 0.8;
+  }
+
+  .btn-primary {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-border);
+    color: var(--btn-primary-text);
+  }
+
+  .btn-success {
+    background-color: var(--btn-success-bg);
+    border-color: var(--btn-success-border);
+    color: var(--btn-success-text);
+  }
+
+  .btn-secondary {
+    background-color: var(--btn-secondary-bg);
+    border-color: var(--btn-secondary-border);
+    color: var(--btn-secondary-text);
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    width: auto;
+  }
+
+  .added-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .added-item {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .del-btn {
+    background-color: #3b1822;
+    color: #fda4af;
+    border: 1px solid #5c2434;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  textarea.summary-box {
+    min-height: 118px;
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+    margin-bottom: 10px;
+  }
+
+  .history-panel {
+    display: none;
+    margin-top: 10px;
+  }
+
+  .history-item {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 8px;
+  }
+
+  .history-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .history-content {
+    font-size: 13px;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    background-color: #090e17;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #1b273d;
+    margin-bottom: 8px;
+  }
+
+  .history-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #1e3a5f;
+    color: #e0f2fe;
+    border: 1px solid #38bdf8;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">已完成</div>
+
+<div class="container">
+  <div class="header">
+    <div class="header-title">📋 工程工料單</div>
+    <div class="version-badge">恆-最終版 v2.1</div>
+  </div>
+
+  <!-- 1. 工程名稱 -->
+  <div class="card">
+    <div class="section-title">1. 工程名稱</div>
+    <input type="text" id="projectName" placeholder="請輸入工程名稱..." oninput="saveAndRender()">
+  </div>
+
+  <!-- 2. 材料明細 -->
+  <div class="card">
+    <div class="section-title">2. 材料明細</div>
+    <div class="grid-3">
+      <div class="field-group">
+        <label>材質分類</label>
+        <select id="catSelect" onchange="onCategoryChange()">
+          <option value="白鐵">白鐵</option>
+          <option value="鐵">鐵</option>
+          <option value="PVC">PVC</option>
+          <option value="燈具">燈具</option>
+          <option value="五金另料">五金另料</option>
+          <option value="電線電纜">電線電纜</option>
+          <option value="開關箱與無熔絲開關">開關箱與無熔絲開關</option>
+          <option value="開關插座">開關插座</option>
+          <option value="金屬管與線槽">金屬管與線槽</option>
+          <option value="給排水與衛浴">給排水與衛浴</option>
+          <option value="自行填寫">自行填寫</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>材料細項</label>
+        <select id="itemSelect" onchange="onItemChange()">
+          <option value="管子">管子</option>
+          <option value="彎頭">彎頭</option>
+          <option value="三通">三通</option>
+          <option value="大小頭">大小頭</option>
+          <option value="由令">由令</option>
+          <option value="法蘭">法蘭</option>
+          <option value="角鐵">角鐵</option>
+          <option value="方管">方管</option>
+          <option value="扁鐵">扁鐵</option>
+          <option value="白鐵板">白鐵板</option>
+          <option value="（空格）">（空格）</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>規格</label>
+        <select id="specSelect" onchange="onSpecChange()">
+          <option value="">（無規格）</option>
+          <option value="1/2吋">1/2吋</option>
+          <option value="3/4吋">3/4吋</option>
+          <option value="1吋">1吋</option>
+          <option value="1-1/4吋">1-1/4吋</option>
+          <option value="1-1/2吋">1-1/2吋</option>
+          <option value="2吋">2吋</option>
+          <option value="2-1/2吋">2-1/2吋</option>
+          <option value="3吋">3吋</option>
+          <option value="4吋">4吋</option>
+          <option value="5吋">5吋</option>
+          <option value="6吋">6吋</option>
+          <option value="30*30mm">30*30mm</option>
+          <option value="40*40mm">40*40mm</option>
+          <option value="50*50mm">50*50mm</option>
+          <option value="75*75mm">75*75mm</option>
+          <option value="100*50mm">100*50mm</option>
+          <option value="自行輸入">自行輸入</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="customCatBox" class="custom-box">
+      <label>自行填寫材質分類（可留空）</label>
+      <input type="text" id="customCatInput" placeholder="例如：保溫材、冷氣銅管（可留空）">
+    </div>
+
+    <div id="customItemBox" class="custom-box">
+      <label>自行填寫材料細項（可留空）</label>
+      <input type="text" id="customItemInput" placeholder="請輸入材料細項（可留空）">
+    </div>
+
+    <div id="customSpecBox" class="custom-box">
+      <label>自行輸入規格（可留空）</label>
+      <input type="text" id="customSpecInput" placeholder="請輸入規格（可留空）">
+    </div>
+
+    <div class="grid-2">
+      <div class="field-group">
+        <label>數量</label>
+        <select id="qtySelect">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="25">25</option>
+          <option value="30">30</option>
+          <option value="40">40</option>
+          <option value="50">50</option>
+          <option value="60">60</option>
+          <option value="80">80</option>
+          <option value="100">100</option>
+          <option value="150">150</option>
+          <option value="200">200</option>
+          <option value="300">300</option>
+          <option value="500">500</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>單位</label>
+        <select id="unitSelect">
+          <option value="支">支</option>
+          <option value="個">個</option>
+          <option value="組">組</option>
+          <option value="片">片</option>
+          <option value="條">條</option>
+          <option value="捲">捲</option>
+          <option value="米">米</option>
+          <option value="箱">箱</option>
+          <option value="盒">盒</option>
+          <option value="包">包</option>
+          <option value="盞">盞</option>
+          <option value="顆">顆</option>
+          <option value="咖">咖</option>
+          <option value="台">台</option>
+          <option value="式">式</option>
+          <option value="套">套</option>
+          <option value="桶">桶</option>
+          <option value="罐">罐</option>
+          <option value="才">才</option>
+          <option value="公斤">公斤</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="addMaterial()">+ 加入材料（同項目自動合併）</button>
+    <div id="addedList" class="added-list"></div>
+  </div>
+
+  <!-- 3. 工時 -->
+  <div class="card">
+    <div class="section-title">3. 工時</div>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div class="field-group">
+        <label>工（施工人數）</label>
+        <select id="workersSelect" onchange="saveAndRender()">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+          <option value="13">13</option>
+          <option value="14">14</option>
+          <option value="15">15</option>
+          <option value="16">16</option>
+          <option value="17">17</option>
+          <option value="18">18</option>
+          <option value="19">19</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>天（施工天數）</label>
+        <select id="daysSelect" onchange="saveAndRender()">
+          <option value="0">0</option>
+          <option value="0.5">0.5</option>
+          <option value="1">1</option>
+          <option value="1.5">1.5</option>
+          <option value="2">2</option>
+          <option value="2.5">2.5</option>
+          <option value="3">3</option>
+          <option value="3.5">3.5</option>
+          <option value="4">4</option>
+          <option value="4.5">4.5</option>
+          <option value="5">5</option>
+          <option value="5.5">5.5</option>
+          <option value="6">6</option>
+          <option value="6.5">6.5</option>
+          <option value="7">7</option>
+          <option value="7.5">7.5</option>
+          <option value="8">8</option>
+          <option value="8.5">8.5</option>
+          <option value="9">9</option>
+          <option value="9.5">9.5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 統整內容 -->
+  <div class="card">
+    <div class="section-title">4. 統整內容（LINE 傳送預覽）</div>
+    <textarea id="summaryOutput" class="summary-box" readonly>工時：0工0天</textarea>
+    <div class="grid-2" style="margin-bottom:0;">
+      <button type="button" class="btn btn-secondary" onclick="clearForm()">清空重填</button>
+      <button type="button" class="btn btn-success" onclick="copyAndSaveHistory()">複製並存歷史</button>
+    </div>
+  </div>
+
+  <!-- 5. 歷史工單查詢 -->
+  <div class="card">
+    <div class="section-title" style="margin-bottom:0;">
+      <span>5. 歷史工單查詢（<span id="historyCount">0</span>）</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="toggleHistoryBtn" onclick="toggleHistoryPanel()">展開查詢</button>
+    </div>
+    <div id="historyPanel" class="history-panel">
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input type="text" id="historySearchInput" placeholder="搜尋工程名稱、材料、日期..." oninput="renderHistoryList()">
+        <button type="button" class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="clearAllHistory()">全部清除</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var CATALOG = {
+    "白鐵": {
+      items: ["管子", "彎頭", "三通", "大小頭", "由令", "法蘭", "角鐵", "方管", "扁鐵", "白鐵板", "（空格）"],
+      specs: ["", "1/2吋", "3/4吋", "1吋", "1-1/4吋", "1-1/2吋", "2吋", "2-1/2吋", "3吋", "4吋", "5吋", "6吋", "30*30mm", "40*40mm", "50*50mm", "75*75mm", "100*50mm", "自行輸入"],
+      defaultUnit: "支",
+      itemUnits: { "彎頭": "個", "三通": "個", "大小頭": "個", "由令": "個", "法蘭": "片", "白鐵板": "片" }
+    },
+    "鐵": {
+      items: ["管子", "彎頭", "三通", "角鐵", "方管", "扁鐵", "C型鋼", "H型鋼", "槽鐵", "圓鐵", "鐵板", "（空格）"],
+      specs: ["", "1/2吋", "3/4吋", "1吋", "1-1/4吋", "1-1/2吋", "2吋", "2-1/2吋", "3吋", "4吋", "5吋", "6吋", "30*30mm", "40*40mm", "50*50mm", "75*75mm", "100*50mm", "100*50*20mm", "自行輸入"],
+      defaultUnit: "支",
+      itemUnits: { "彎頭": "個", "三通": "個", "鐵板": "片" }
+    },
+    "PVC": {
+      items: ["管子", "彎頭", "45度彎頭", "三通", "大小頭", "由令", "管帽", "直通接頭", "存水彎", "清潔口", "閘閥", "球閥", "（空格）"],
+      specs: ["", "1/2吋", "3/4吋", "1吋", "1-1/4吋", "1-1/2吋", "2吋", "2-1/2吋", "3吋", "4吋", "5吋", "6吋", "E管", "A管", "B管", "自行輸入"],
+      defaultUnit: "支",
+      itemUnits: { "彎頭": "個", "45度彎頭": "個", "三通": "個", "大小頭": "個", "由令": "個", "管帽": "個", "直通接頭": "個", "存水彎": "個", "清潔口": "個", "閘閥": "顆", "球閥": "顆" }
+    },
+    "燈具": {
+      items: ["平板燈", "吸頂燈", "崁燈", "支架燈", "投光燈", "天井燈", "感應燈", "緊急照明燈", "出口標示燈", "避難方向燈", "軌道燈", "壁燈", "防水燈管", "燈泡", "（空格）"],
+      specs: ["", "10W", "12W", "15W", "18W", "20W", "30W", "40W", "50W", "100W", "150W", "200W", "2尺", "4尺", "60*60cm", "崁孔15cm", "崁孔9cm", "白光", "自然光", "黃光", "110V", "220V", "全電壓", "自行輸入"],
+      defaultUnit: "盞",
+      itemUnits: { "燈泡": "顆", "防水燈管": "支", "支架燈": "組", "軌道燈": "組" }
+    },
+    "五金另料": {
+      items: ["全牙螺桿", "螺帽", "平華司", "彈簧華司", "膨脹螺絲", "壁虎", "C型吊環", "管束", "萬能角鋼", "自攻螺絲", "六角螺絲", "焊條", "切斷片", "砂輪片", "止洩帶", "膠水", "矽利康", "束帶", "（空格）"],
+      specs: ["", "2分", "2分半", "3分", "4分", "5分", "6分", "M6", "M8", "M10", "M12", "4吋", "6吋", "8吋", "10吋", "12吋", "100mm", "150mm", "200mm", "300mm", "白鐵", "鍍鋅", "自行輸入"],
+      defaultUnit: "個",
+      itemUnits: { "全牙螺桿": "支", "万能角鋼": "支", "萬能角鋼": "支", "焊條": "包", "切斷片": "片", "砂輪片": "片", "止洩帶": "捲", "膠水": "罐", "矽利康": "支", "束帶": "包" }
+    },
+    "電線電纜": {
+      items: ["PVC單芯線", "PVC絞線", "XLPE電纜", "控制電纜", "白扁線", "花線", "網路線", "電話線", "同軸電纜", "接地線", "端子", "壓接套管", "電火布", "（空格）"],
+      specs: ["", "1.6mm", "2.0mm", "3.5mm²", "5.5mm²", "8mm²", "14mm²", "22mm²", "38mm²", "60mm²", "100mm²", "2C", "3C", "4C", "5C", "Cat.5e", "Cat.6", "5C-2V", "自行輸入"],
+      defaultUnit: "捲",
+      itemUnits: { "XLPE電纜": "米", "控制電纜": "米", "網路線": "箱", "端子": "包", "壓接套管": "包", "電火布": "捲" }
+    },
+    "開關箱與無熔絲開關": {
+      items: ["無熔絲開關(NFB)", "漏電斷路器(ELCB)", "電磁接觸器", "積熱電驛", "定時器", "電表", "分電箱", "防水箱", "出線盒", "八角盒", "明盒", "埋入盒", "銅排", "絕緣礙子", "（空格）"],
+      specs: ["", "1P15A", "1P20A", "1P30A", "2P15A", "2P20A", "2P30A", "2P50A", "2P75A", "2P100A", "3P15A", "3P20A", "3P30A", "3P50A", "3P75A", "3P100A", "3P150A", "3P225A", "110V", "220V", "380V", "自行輸入"],
+      defaultUnit: "顆",
+      itemUnits: { "分電箱": "咖", "防水箱": "咖", "出線盒": "個", "八角盒": "個", "明盒": "個", "埋入盒": "個", "銅排": "支", "絕緣礙子": "個" }
+    },
+    "開關插座": {
+      items: ["單切開關", "雙切開關", "三路開關", "單插座", "雙插座", "接地雙插座", "冷氣插座", "防水插座", "蓋板", "資訊插座", "電視插座", "調光器", "感應開關", "（空格）"],
+      specs: ["", "1連", "2連", "3連", "4連", "6連", "110V", "220V", "15A", "20A", "星光系列", "國際牌", "防雨型", "自行輸入"],
+      defaultUnit: "組",
+      itemUnits: { "蓋板": "片" }
+    },
+    "金屬管與線槽": {
+      items: ["EMT管", "RSG厚鋼管", "軟管", "防水軟管", "線槽", "線槽蓋", "EMT彎頭", "EMT管接頭", "EMT盒接頭", "軟管接頭", "管束", "吊架", "（空格）"],
+      specs: ["", "E19", "E25", "E31", "E39", "E51", "E63", "E75", "G16", "G22", "G28", "G36", "G42", "G54", "50*50mm", "100*50mm", "100*100mm", "150*100mm", "200*100mm", "300*100mm", "自行輸入"],
+      defaultUnit: "支",
+      itemUnits: { "軟管": "捲", "防水軟管": "捲", "EMT彎頭": "個", "EMT管接頭": "個", "EMT盒接頭": "個", "軟管接頭": "個", "管束": "個", "吊架": "組" }
+    },
+    "給排水與衛浴": {
+      items: ["PPR管", "壓接管", "球閥", "逆止閥", "減壓閥", "浮球開關", "水龍頭", "三角凡而", "軟管", "馬桶", "面盆", "小便斗", "落水頭", "排水管", "加壓馬達", "抽水馬達", "（空格）"],
+      specs: ["", "1/2吋", "3/4吋", "1吋", "1-1/4吋", "1-1/2吋", "2吋", "2-1/2吋", "3吋", "4吋", "1尺", "1.5尺", "2尺", "1/4HP", "1/2HP", "1HP", "110V", "220V", "自行輸入"],
+      defaultUnit: "支",
+      itemUnits: { "球閥": "顆", "逆止閥": "顆", "減壓閥": "顆", "浮球開關": "組", "水龍頭": "支", "三角凡而": "顆", "軟管": "條", "馬桶": "組", "面盆": "組", "小便斗": "組", "落水頭": "個", "加壓馬達": "台", "抽水馬達": "台" }
+    },
+    "自行填寫": {
+      items: ["（空格）"],
+      specs: ["", "1/2吋", "3/4吋", "1吋", "1-1/2吋", "2吋", "3吋", "4吋", "2分", "3分", "4分", "110V", "220V", "自行輸入"],
+      defaultUnit: "個",
+      itemUnits: {}
+    }
+  };
+
+  var STORAGE_KEY = "heng_work_order_state_v21";
+  var HISTORY_KEY = "heng_work_order_history_v21";
+  var materialList = [];
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function() {
+      t.style.display = "none";
+    }, 1600);
+  }
+
+  function populateSelect(el, optionsArr, defaultVal) {
+    el.innerHTML = "";
+    for (var i = 0; i < optionsArr.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = optionsArr[i];
+      opt.textContent = optionsArr[i] === "" ? "（無規格）" : optionsArr[i];
+      el.appendChild(opt);
+    }
+    if (defaultVal !== undefined) {
+      el.value = defaultVal;
+    }
+  }
+
+  function onCategoryChange() {
+    var cat = document.getElementById("catSelect").value;
+    var cfg = CATALOG[cat] || CATALOG["自行填寫"];
+
+    var customCatBox = document.getElementById("customCatBox");
+    var customItemBox = document.getElementById("customItemBox");
+    var customSpecBox = document.getElementById("customSpecBox");
+
+    if (cat === "自行填寫") {
+      customCatBox.style.display = "block";
+      customItemBox.style.display = "block";
+    } else {
+      customCatBox.style.display = "none";
+      customItemBox.style.display = "none";
+    }
+
+    populateSelect(document.getElementById("itemSelect"), cfg.items, cfg.items[0]);
+    populateSelect(document.getElementById("specSelect"), cfg.specs, "");
+    customSpecBox.style.display = "none";
+
+    var firstItem = cfg.items[0];
+    if (firstItem === "（空格）") {
+      customItemBox.style.display = "block";
+    }
+
+    var targetUnit = (cfg.itemUnits && cfg.itemUnits[firstItem]) ? cfg.itemUnits[firstItem] : cfg.defaultUnit;
+    document.getElementById("unitSelect").value = targetUnit;
+  }
+
+  function onItemChange() {
+    var cat = document.getElementById("catSelect").value;
+    var item = document.getElementById("itemSelect").value;
+    var cfg = CATALOG[cat] || CATALOG["自行填寫"];
+
+    var customItemBox = document.getElementById("customItemBox");
+    if (cat === "自行填寫" || item === "（空格）") {
+      customItemBox.style.display = "block";
+    } else {
+      customItemBox.style.display = "none";
+    }
+
+    var targetUnit = (cfg.itemUnits && cfg.itemUnits[item]) ? cfg.itemUnits[item] : cfg.defaultUnit;
+    if (targetUnit) {
+      document.getElementById("unitSelect").value = targetUnit;
+    }
+  }
+
+  function onSpecChange() {
+    var spec = document.getElementById("specSelect").value;
+    var customSpecBox = document.getElementById("customSpecBox");
+    customSpecBox.style.display = (spec === "自行輸入") ? "block" : "none";
+  }
+
+  function addMaterial() {
+    var catSel = document.getElementById("catSelect").value;
+    var cat = (catSel === "自行填寫") ? document.getElementById("customCatInput").value.trim() : catSel;
+
+    var itemSel = document.getElementById("itemSelect").value;
+    var item = (catSel === "自行填寫" || itemSel === "（空格）") ? document.getElementById("customItemInput").value.trim() : itemSel;
+
+    var specSel = document.getElementById("specSelect").value;
+    var spec = (specSel === "自行輸入") ? document.getElementById("customSpecInput").value.trim() : specSel;
+
+    var qty = parseFloat(document.getElementById("qtySelect").value) || 1;
+    var unit = document.getElementById("unitSelect").value;
+
+    var merged = false;
+    for (var i = 0; i < materialList.length; i++) {
+      if (materialList[i].cat === cat && materialList[i].item === item && materialList[i].spec === spec && materialList[i].unit === unit) {
+        materialList[i].qty += qty;
+        merged = true;
+        break;
+      }
+    }
+
+    if (!merged) {
+      materialList.push({
+        cat: cat,
+        item: item,
+        spec: spec,
+        qty: qty,
+        unit: unit
+      });
+    }
+
+    renderAddedList();
+    saveAndRender();
+    showToast(merged ? "已合併數量" : "已加入材料");
+  }
+
+  function removeMaterial(idx) {
+    materialList.splice(idx, 1);
+    renderAddedList();
+    saveAndRender();
+  }
+
+  function renderAddedList() {
+    var listEl = document.getElementById("addedList");
+    listEl.innerHTML = "";
+    for (var i = 0; i < materialList.length; i++) {
+      var m = materialList[i];
+      var catLabel = m.cat ? "[" + m.cat + "] " : "";
+      var itemLabel = (m.item || m.spec) ? (m.item + m.spec) : "（未填細項）";
+      var row = document.createElement("div");
+      row.className = "added-item";
+      row.innerHTML = '<span>' + escapeHtml(catLabel + itemLabel + "*" + m.qty + m.unit) + '</span>' +
+                      '<button type="button" class="del-btn" onclick="removeMaterial(' + i + ')">刪除</button>';
+      listEl.appendChild(row);
+    }
+  }
+
+  function buildSummaryText() {
+    var lines = [];
+    var pName = document.getElementById("projectName").value.trim();
+    if (pName) {
+      lines.push("工程名稱：" + pName);
+    }
+
+    if (materialList.length > 0) {
+      lines.push("材料明細：");
+      var catOrder = [];
+      var catGroups = {};
+      for (var i = 0; i < materialList.length; i++) {
+        var m = materialList[i];
+        var key = m.cat || "";
+        if (!catGroups[key]) {
+          catGroups[key] = [];
+          catOrder.push(key);
+        }
+        var part = m.item + m.spec + "*" + m.qty + m.unit;
+        catGroups[key].push(part);
+      }
+
+      for (var j = 0; j < catOrder.length; j++) {
+        var cKey = catOrder[j];
+        var joined = catGroups[cKey].join("、");
+        if (cKey) {
+          lines.push(cKey + "：" + joined);
+        } else {
+          lines.push(joined);
+        }
+      }
+    }
+
+    var workers = document.getElementById("workersSelect").value;
+    var days = document.getElementById("daysSelect").value;
+    lines.push("工時：" + workers + "工" + days + "天");
+
+    return lines.join("\n");
+  }
+
+  function saveAndRender() {
+    var text = buildSummaryText();
+    document.getElementById("summaryOutput").value = text;
+    try {
+      var state = {
+        projectName: document.getElementById("projectName").value,
+        workers: document.getElementById("workersSelect").value,
+        days: document.getElementById("daysSelect").value,
+        materials: materialList
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function clearForm() {
+    document.getElementById("projectName").value = "";
+    document.getElementById("workersSelect").value = "0";
+    document.getElementById("daysSelect").value = "0";
+    document.getElementById("customCatInput").value = "";
+    document.getElementById("customItemInput").value = "";
+    document.getElementById("customSpecInput").value = "";
+    materialList = [];
+    renderAddedList();
+    saveAndRender();
+    showToast("已清空重填");
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function() {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function getHistory() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setHistory(arr) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+    } catch (e) {}
+    document.getElementById("historyCount").textContent = arr.length;
+  }
+
+  function formatNow() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    var hh = ("0" + d.getHours()).slice(-2);
+    var mm = ("0" + d.getMinutes()).slice(-2);
+    return y + "/" + m + "/" + day + " " + hh + ":" + mm;
+  }
+
+  function copyAndSaveHistory() {
+    var text = buildSummaryText();
+    copyTextToClipboard(text);
+
+    var history = getHistory();
+    var record = {
+      id: Date.now(),
+      time: formatNow(),
+      projectName: document.getElementById("projectName").value.trim(),
+      workers: document.getElementById("workersSelect").value,
+      days: document.getElementById("daysSelect").value,
+      materials: JSON.parse(JSON.stringify(materialList)),
+      summary: text
+    };
+    history.unshift(record);
+    if (history.length > 100) {
+      history = history.slice(0, 100);
+    }
+    setHistory(history);
+    renderHistoryList();
+    showToast("已複製並存入歷史！");
+  }
+
+  function toggleHistoryPanel() {
+    var panel = document.getElementById("historyPanel");
+    var btn = document.getElementById("toggleHistoryBtn");
+    if (panel.style.display === "block") {
+      panel.style.display = "none";
+      btn.textContent = "展開查詢";
+    } else {
+      panel.style.display = "block";
+      btn.textContent = "收合查詢";
+      renderHistoryList();
+    }
+  }
+
+  function renderHistoryList() {
+    var listEl = document.getElementById("historyList");
+    var keyword = document.getElementById("historySearchInput").value.trim().toLowerCase();
+    var history = getHistory();
+    document.getElementById("historyCount").textContent = history.length;
+
+    listEl.innerHTML = "";
+    var shown = 0;
+    for (var i = 0; i < history.length; i++) {
+      var rec = history[i];
+      var searchTarget = (rec.time + " " + rec.summary).toLowerCase();
+      if (keyword && searchTarget.indexOf(keyword) === -1) {
+        continue;
+      }
+      shown++;
+      var div = document.createElement("div");
+      div.className = "history-item";
+      div.innerHTML =
+        '<div class="history-meta">' +
+          '<span>🕒 ' + escapeHtml(rec.time) + '</span>' +
+          '<span>' + escapeHtml(rec.projectName || "未命名工程") + '</span>' +
+        '</div>' +
+        '<div class="history-content">' + escapeHtml(rec.summary) + '</div>' +
+        '<div class="history-actions">' +
+          '<button type="button" class="btn btn-secondary btn-sm" onclick="loadHistoryRecord(' + rec.id + ')">帶入編輯</button>' +
+          '<button type="button" class="btn btn-success btn-sm" onclick="copyHistoryRecord(' + rec.id + ')">複製明細</button>' +
+          '<button type="button" class="del-btn" onclick="deleteHistoryRecord(' + rec.id + ')">刪除</button>' +
+        '</div>';
+      listEl.appendChild(div);
+    }
+
+    if (shown === 0) {
+      listEl.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">尚無符合的歷史紀錄</div>';
+    }
+  }
+
+  function copyHistoryRecord(id) {
+    var history = getHistory();
+    for (var i = 0; i < history.length; i++) {
+      if (history[i].id === id) {
+        copyTextToClipboard(history[i].summary);
+        showToast("已複製該筆歷史明細");
+        break;
+      }
+    }
+  }
+
+  function loadHistoryRecord(id) {
+    var history = getHistory();
+    for (var i = 0; i < history.length; i++) {
+      if (history[i].id === id) {
+        var rec = history[i];
+        document.getElementById("projectName").value = rec.projectName || "";
+        document.getElementById("workersSelect").value = rec.workers || "0";
+        document.getElementById("daysSelect").value = rec.days || "0";
+        materialList = JSON.parse(JSON.stringify(rec.materials || []));
+        renderAddedList();
+        saveAndRender();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast("已帶入該筆工單");
+        break;
+      }
+    }
+  }
+
+  function deleteHistoryRecord(id) {
+    var history = getHistory().filter(function(r) { return r.id !== id; });
+    setHistory(history);
+    renderHistoryList();
+    showToast("已刪除紀錄");
+  }
+
+  function clearAllHistory() {
+    if (getHistory().length === 0) return;
+    if (confirm("確定要清除全部歷史工單紀錄嗎？")) {
+      setHistory([]);
+      renderHistoryList();
+      showToast("已清除全部歷史");
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  (function init() {
+    onCategoryChange();
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var state = JSON.parse(saved);
+        if (state.projectName !== undefined) document.getElementById("projectName").value = state.projectName;
+        if (state.workers !== undefined) document.getElementById("workersSelect").value = state.workers;
+        if (state.days !== undefined) document.getElementById("daysSelect").value = state.days;
+        if (Array.isArray(state.materials)) {
+          materialList = state.materials;
+          renderAddedList();
+        }
+      }
+    } catch (e) {}
+    saveAndRender();
+    document.getElementById("historyCount").textContent = getHistory().length;
+  })();
+</script>
+</body>
+</html>

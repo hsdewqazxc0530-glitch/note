@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>備忘記事（恆-最終版 v2.6）</title>
+  <style>
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #151e32;
+      --bg-input: #1e293b;
+      --bg-subcard: #0f172a;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 96px;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* 頂部標題列 */
+    .header-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .version-badge {
+      font-size: 12px;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 卡片區塊 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    /* 輸入框與日期選單 iOS 修正 */
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    input[type="date"] {
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
+      line-height: 24px;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      color: var(--text-main);
+      min-height: 24px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* 原生單選按鈕隱藏，改用 label 觸發（iOS 100% 可點擊） */
+    .sr-radio {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 10px 8px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-sub);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    /* 完成狀態樣式切換（純 CSS + JS 雙重保證） */
+    #statusDone:checked + .toggle-option {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    #statusPending:checked + .toggle-option {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    /* 缺料條件區塊（透過 CSS :has 與 JS 同步控制） */
+    .shortage-panel {
+      display: none;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .shortage-panel.is-visible {
+      display: block;
+    }
+
+    #shortageNo:checked + .toggle-option {
+      background: rgba(148, 163, 184, 0.2);
+      border-color: #94a3b8;
+      color: #f8fafc;
+    }
+
+    #shortageYes:checked + .toggle-option {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .shortage-detail-box {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .shortage-detail-box.is-visible {
+      display: block;
+    }
+
+    /* 主要操作按鈕 */
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-cancel-edit {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 8px;
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-cancel-edit.is-visible {
+      display: block;
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 篩選 2x2 標籤 */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-tab {
+      min-height: 40px;
+      padding: 8px 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .filter-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 清單項目 */
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-tip {
+      text-align: center;
+      color: var(--text-sub);
+      padding: 20px 10px;
+      font-size: 14px;
+      background: var(--bg-subcard);
+      border-radius: 10px;
+      border: 1px dashed var(--border-color);
+    }
+
+    .memo-item {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .memo-item.is-done {
+      border-left-color: var(--green);
+      opacity: 0.85;
+    }
+
+    .memo-item.is-shortage {
+      border-left-color: var(--red);
+    }
+
+    .memo-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .memo-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .memo-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-date {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .badge-done {
+      background: var(--green-bg);
+      color: #6ee7b7;
+    }
+
+    .badge-pending {
+      background: var(--amber-bg);
+      color: #fcd34d;
+    }
+
+    .badge-shortage {
+      background: var(--red-bg);
+      color: #fca5a5;
+    }
+
+    .memo-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .memo-item.is-done .memo-name {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .memo-shortage-text {
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      color: #fca5a5;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .memo-note {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-sub);
+      word-break: break-word;
+    }
+
+    .memo-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .btn-sm {
+      flex: 1;
+      min-height: 36px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm.del {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* 統整預覽與歷史紀錄 */
+    .preview-box {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e2e8f0;
+      min-height: 60px;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-success {
+      min-height: 44px;
+      background: #059669;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-item {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .history-time {
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .history-content {
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      z-index: 9999;
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部標題 -->
+    <div class="header-bar">
+      <div class="header-title">📝 備忘記事</div>
+      <div class="version-badge">恆-最終版 v2.6</div>
+    </div>
+
+    <!-- 1. 新增 / 編輯備忘記事 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="formCardTitle">1. 新增備忘記事</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="editDate">當天編輯日期</label>
+        <input type="date" id="editDate" />
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">完成狀態</div>
+        <div class="toggle-grid">
+          <div>
+            <input type="radio" name="workStatus" id="statusDone" value="done" class="sr-radio" checked />
+            <label for="statusDone" class="toggle-option">✅ 已完成</label>
+          </div>
+          <div>
+            <input type="radio" name="workStatus" id="statusPending" value="pending" class="sr-radio" />
+            <label for="statusPending" class="toggle-option">⏳ 未完成</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選擇「未完成」時才顯示的缺料詢問 -->
+      <div class="shortage-panel" id="shortagePanel">
+        <div class="form-label" style="color: #fcd34d;">⚠️ 是否有缺料情況？</div>
+        <div class="toggle-grid">
+          <div>
+            <input type="radio" name="hasShortage" id="shortageNo" value="no" class="sr-radio" checked />
+            <label for="shortageNo" class="toggle-option">否（無缺料）</label>
+          </div>
+          <div>
+            <input type="radio" name="hasShortage" id="shortageYes" value="yes" class="sr-radio" />
+            <label for="shortageYes" class="toggle-option">是（有缺料）</label>
+          </div>
+        </div>
+
+        <div class="shortage-detail-box" id="shortageDetailBox">
+          <label class="form-label" for="shortageText" style="color: #fca5a5;">缺料明細填空</label>
+          <input type="text" id="shortageText" placeholder="請輸入缺少的材料與數量（如：2分銅管 3支）..." />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="projectName">工程名稱</label>
+        <input type="text" id="projectName" placeholder="請輸入工程名稱或待辦事項..." />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="noteText">備註說明（選填，如地點、聯絡人、進度）</label>
+        <input type="text" id="noteText" placeholder="可留空，補充細節..." />
+      </div>
+
+      <button type="button" class="btn-primary" id="submitBtn">+ 加入備忘清單</button>
+      <button type="button" class="btn-cancel-edit" id="cancelEditBtn">取消編輯</button>
+    </div>
+
+    <!-- 2. 備忘清單 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="listHeaderTitle">2. 備忘清單（已完成 0 / 共 0 筆）</div>
+        <button type="button" class="btn-danger-outline" id="clearAllBtn">全部清除</button>
+      </div>
+
+      <input type="text" id="searchInput" placeholder="搜尋工程名稱、日期、缺料或備註..." />
+
+      <div class="filter-grid" id="filterGrid">
+        <button type="button" class="filter-tab active" data-filter="all" id="tabAll">全部 (0)</button>
+        <button type="button" class="filter-tab" data-filter="pending" id="tabPending">⏳ 未完成 (0)</button>
+        <button type="button" class="filter-tab" data-filter="shortage" id="tabShortage">⚠️ 缺料中 (0)</button>
+        <button type="button" class="filter-tab" data-filter="done" id="tabDone">✅ 已完成 (0)</button>
+      </div>
+
+      <div class="memo-list" id="memoList">
+        <div class="empty-tip">目前尚無符合條件的備忘記事</div>
+      </div>
+    </div>
+
+    <!-- 3. 統整內容預覽（傳 LINE） -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">3. 統整內容預覽（傳 LINE）</div>
+      </div>
+      <div class="preview-box" id="previewBox">目前尚無備忘記事內容。</div>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="copyOnlyBtn">📋 僅複製內容</button>
+        <button type="button" class="btn-success" id="copySaveBtn">💾 複製並存歷史</button>
+      </div>
+    </div>
+
+    <!-- 4. 歷史紀錄查詢 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">4. 歷史紀錄查詢（最多 100 筆）</div>
+        <button type="button" class="btn-danger-outline" id="clearHistoryBtn">清空歷史</button>
+      </div>
+      <input type="text" id="historySearchInput" placeholder="搜尋歷史紀錄關鍵字或日期..." />
+      <div id="historyList">
+        <div class="empty-tip" style="margin-top: 10px;">尚無歷史存檔紀錄</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製到剪貼簿！</div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "heng_memo_notes_v2_6_items";
+      var HISTORY_KEY = "heng_memo_notes_v2_6_history";
+
+      var items = [];
+      var historyItems = [];
+      var currentFilter = "all";
+      var editingId = null;
+
+      function getTodayStr() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function showToast(msg) {
+        var toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.style.display = "block";
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function () {
+          toast.style.display = "none";
+        }, 2000);
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          items = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          items = [];
+        }
+        try {
+          var hRaw = localStorage.getItem(HISTORY_KEY);
+          historyItems = hRaw ? JSON.parse(hRaw) : [];
+        } catch (e) {
+          historyItems = [];
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems));
+        } catch (e) {}
+      }
+
+      function syncConditionPanels() {
+        var isPending = document.getElementById("statusPending").checked;
+        var shortagePanel = document.getElementById("shortagePanel");
+        var shortageDetailBox = document.getElementById("shortageDetailBox");
+        var hasShortage = document.getElementById("shortageYes").checked;
+
+        if (isPending) {
+          shortagePanel.classList.add("is-visible");
+          if (hasShortage) {
+            shortageDetailBox.classList.add("is-visible");
+          } else {
+            shortageDetailBox.classList.remove("is-visible");
+          }
+        } else {
+          shortagePanel.classList.remove("is-visible");
+          shortageDetailBox.classList.remove("is-visible");
+        }
+      }
+
+      function resetForm() {
+        editingId = null;
+        document.getElementById("formCardTitle").textContent = "1. 新增備忘記事";
+        document.getElementById("submitBtn").textContent = "+ 加入備忘清單";
+        document.getElementById("cancelEditBtn").classList.remove("is-visible");
+        document.getElementById("editDate").value = getTodayStr();
+        document.getElementById("statusDone").checked = true;
+        document.getElementById("shortageNo").checked = true;
+        document.getElementById("shortageText").value = "";
+        document.getElementById("projectName").value = "";
+        document.getElementById("noteText").value = "";
+        syncConditionPanels();
+      }
+
+      function buildSummaryText() {
+        if (!items.length) {
+          return "目前尚無備忘記事內容。";
+        }
+        var pendingList = items.filter(function (it) { return it.status === "pending"; });
+        var doneList = items.filter(function (it) { return it.status === "done"; });
+        var lines = ["【📝 工程備忘記事統整】"];
+
+        if (pendingList.length) {
+          lines.push("");
+          lines.push("⏳ 未完成（" + pendingList.length + " 筆）：");
+          pendingList.forEach(function (it, idx) {
+            var line = (idx + 1) + ". [" + it.date + "] " + it.name;
+            if (it.hasShortage) {
+              line += " ⚠️缺料：" + (it.shortageDetail || "有缺料");
+            }
+            if (it.note) {
+              line += "（備註：" + it.note + "）";
+            }
+            lines.push(line);
+          });
+        }
+
+        if (doneList.length) {
+          lines.push("");
+          lines.push("✅ 已完成（" + doneList.length + " 筆）：");
+          doneList.forEach(function (it, idx) {
+            var line = (idx + 1) + ". [" + it.date + "] " + it.name;
+            if (it.note) {
+              line += "（備註：" + it.note + "）";
+            }
+            lines.push(line);
+          });
+        }
+
+        return lines.join("\n");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        var total = items.length;
+        var doneCount = items.filter(function (it) { return it.status === "done"; }).length;
+        var pendingCount = items.filter(function (it) { return it.status === "pending"; }).length;
+        var shortageCount = items.filter(function (it) { return it.status === "pending" && it.hasShortage; }).length;
+
+        document.getElementById("listHeaderTitle").textContent =
+          "2. 備忘清單（已完成 " + doneCount + " / 共 " + total + " 筆）";
+        document.getElementById("tabAll").textContent = "全部 (" + total + ")";
+        document.getElementById("tabPending").textContent = "⏳ 未完成 (" + pendingCount + ")";
+        document.getElementById("tabShortage").textContent = "⚠️ 缺料中 (" + shortageCount + ")";
+        document.getElementById("tabDone").textContent = "✅ 已完成 (" + doneCount + ")";
+
+        var keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+        var filtered = items.filter(function (it) {
+          if (currentFilter === "pending" && it.status !== "pending") return false;
+          if (currentFilter === "done" && it.status !== "done") return false;
+          if (currentFilter === "shortage" && !(it.status === "pending" && it.hasShortage)) return false;
+
+          if (keyword) {
+            var hay = (it.date + " " + it.name + " " + (it.shortageDetail || "") + " " + (it.note || "")).toLowerCase();
+            if (hay.indexOf(keyword) === -1) return false;
+          }
+          return true;
+        });
+
+        var listEl = document.getElementById("memoList");
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-tip">目前尚無符合條件的備忘記事</div>';
+        } else {
+          listEl.innerHTML = filtered.map(function (it) {
+            var isDone = it.status === "done";
+            var isShortage = !isDone && it.hasShortage;
+            var cls = "memo-item" + (isDone ? " is-done" : "") + (isShortage ? " is-shortage" : "");
+            var statusBadge = isDone
+              ? '<span class="badge badge-done">✅ 已完成</span>'
+              : '<span class="badge badge-pending">⏳ 未完成</span>';
+            var shortageBadge = isShortage
+              ? '<span class="badge badge-shortage">⚠️ 缺料</span>'
+              : "";
+            var shortageBox = isShortage
+              ? '<div class="memo-shortage-text">⚠️ 缺料明細：' + escapeHtml(it.shortageDetail || "未填寫明細") + "</div>"
+              : "";
+            var noteBox = it.note
+              ? '<div class="memo-note">備註：' + escapeHtml(it.note) + "</div>"
+              : "";
+
+            return (
+              '<div class="' + cls + '">' +
+                '<div class="memo-top">' +
+                  '<div class="memo-main">' +
+                    '<div class="memo-badges">' +
+                      '<span class="badge badge-date">' + escapeHtml(it.date) + "</span>" +
+                      statusBadge +
+                      shortageBadge +
+                    "</div>" +
+                    '<div class="memo-name">' + escapeHtml(it.name) + "</div>" +
+                    shortageBox +
+                    noteBox +
+                  "</div>" +
+                "</div>" +
+                '<div class="memo-actions">' +
+                  '<button type="button" class="btn-sm" data-action="toggle" data-id="' + it.id + '">' +
+                    (isDone ? "↩ 改為未完成" : "✅ 標記完成") +
+                  "</button>" +
+                  '<button type="button" class="btn-sm" data-action="edit" data-id="' + it.id + '">✏️ 編輯</button>' +
+                  '<button type="button" class="btn-sm del" data-action="delete" data-id="' + it.id + '">🗑 刪除</button>' +
+                "</div>" +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        document.getElementById("previewBox").textContent = buildSummaryText();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        var hKey = document.getElementById("historySearchInput").value.trim().toLowerCase();
+        var filteredH = historyItems.filter(function (h) {
+          if (!hKey) return true;
+          return (h.savedAt + " " + h.summary).toLowerCase().indexOf(hKey) !== -1;
+        });
+
+        var hEl = document.getElementById("historyList");
+        if (!filteredH.length) {
+          hEl.innerHTML = '<div class="empty-tip" style="margin-top: 10px;">尚無歷史存檔紀錄</div>';
+          return;
+        }
+
+        hEl.innerHTML = filteredH.map(function (h) {
+          return (
+            '<div class="history-item">' +
+              '<div class="history-time">🕒 存檔時間：' + escapeHtml(h.savedAt) + "</div>" +
+              '<div class="history-content">' + escapeHtml(h.summary) + "</div>" +
+              '<div class="memo-actions">' +
+                '<button type="button" class="btn-sm" data-haction="copy" data-hid="' + h.id + '">📋 複製此紀錄</button>' +
+                '<button type="button" class="btn-sm" data-haction="restore" data-hid="' + h.id + '">↩ 還原至清單</button>' +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("✅ 已複製到剪貼簿！");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("✅ 已複製到剪貼簿！");
+        } catch (e) {
+          showToast("⚠️ 複製失敗，請手動長按文字複製");
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* 綁定所有事件 */
+      document.getElementById("statusDone").addEventListener("change", syncConditionPanels);
+      document.getElementById("statusPending").addEventListener("change", syncConditionPanels);
+      document.getElementById("shortageNo").addEventListener("change", syncConditionPanels);
+      document.getElementById("shortageYes").addEventListener("change", syncConditionPanels);
+
+      document.getElementById("submitBtn").addEventListener("click", function () {
+        var dateVal = document.getElementById("editDate").value || getTodayStr();
+        var statusVal = document.getElementById("statusPending").checked ? "pending" : "done";
+        var hasShortageVal = statusVal === "pending" && document.getElementById("shortageYes").checked;
+        var shortageDetailVal = hasShortageVal ? document.getElementById("shortageText").value.trim() : "";
+        var nameVal = document.getElementById("projectName").value.trim();
+        var noteVal = document.getElementById("noteText").value.trim();
+
+        if (!nameVal) {
+          showToast("⚠️ 請先輸入工程名稱！");
+          document.getElementById("projectName").focus();
+          return;
+        }
+
+        if (editingId) {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].id === editingId) {
+              items[i].date = dateVal;
+              items[i].status = statusVal;
+              items[i].hasShortage = hasShortageVal;
+              items[i].shortageDetail = shortageDetailVal;
+              items[i].name = nameVal;
+              items[i].note = noteVal;
+              break;
+            }
+          }
+          showToast("✅ 已更新備忘記事！");
+        } else {
+          items.unshift({
+            id: String(Date.now()),
+            date: dateVal,
+            status: statusVal,
+            hasShortage: hasShortageVal,
+            shortageDetail: shortageDetailVal,
+            name: nameVal,
+            note: noteVal
+          });
+          showToast("✅ 已加入備忘清單！");
+        }
+
+        saveData();
+        resetForm();
+        renderAll();
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", function () {
+        resetForm();
+      });
+
+      document.getElementById("filterGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest(".filter-tab");
+        if (!btn) return;
+        currentFilter = btn.getAttribute("data-filter");
+        var tabs = document.querySelectorAll(".filter-tab");
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.remove("active");
+        }
+        btn.classList.add("active");
+        renderAll();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", renderAll);
+      document.getElementById("historySearchInput").addEventListener("input", renderHistory);
+
+      document.getElementById("memoList").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        var action = btn.getAttribute("data-action");
+        var id = btn.getAttribute("data-id");
+
+        if (action === "toggle") {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].id === id) {
+              items[i].status = items[i].status === "done" ? "pending" : "done";
+              if (items[i].status === "done") {
+                items[i].hasShortage = false;
+                items[i].shortageDetail = "";
+              }
+              break;
+            }
+          }
+          saveData();
+          renderAll();
+        } else if (action === "edit") {
+          var target = items.find(function (it) { return it.id === id; });
+          if (!target) return;
+          editingId = target.id;
+          document.getElementById("formCardTitle").textContent = "1. 編輯備忘記事";
+          document.getElementById("submitBtn").textContent = "💾 儲存修改";
+          document.getElementById("cancelEditBtn").classList.add("is-visible");
+          document.getElementById("editDate").value = target.date;
+          if (target.status === "pending") {
+            document.getElementById("statusPending").checked = true;
+          } else {
+            document.getElementById("statusDone").checked = true;
+          }
+          if (target.hasShortage) {
+            document.getElementById("shortageYes").checked = true;
+            document.getElementById("shortageText").value = target.shortageDetail || "";
+          } else {
+            document.getElementById("shortageNo").checked = true;
+            document.getElementById("shortageText").value = "";
+          }
+          document.getElementById("projectName").value = target.name;
+          document.getElementById("noteText").value = target.note || "";
+          syncConditionPanels();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (action === "delete") {
+          items = items.filter(function (it) { return it.id !== id; });
+          if (editingId === id) resetForm();
+          saveData();
+          renderAll();
+          showToast("🗑 已刪除該筆記事");
+        }
+      });
+
+      document.getElementById("clearAllBtn").addEventListener("click", function () {
+        if (!items.length) return;
+        items = [];
+        resetForm();
+        saveData();
+        renderAll();
+        showToast("🗑 已清空所有備忘清單");
+      });
+
+      document.getElementById("copyOnlyBtn").addEventListener("click", function () {
+        if (!items.length) {
+          showToast("⚠️ 目前沒有內容可複製");
+          return;
+        }
+        copyText(buildSummaryText());
+      });
+
+      document.getElementById("copySaveBtn").addEventListener("click", function () {
+        if (!items.length) {
+          showToast("⚠️ 目前沒有內容可存檔");
+          return;
+        }
+        var summary = buildSummaryText();
+        copyText(summary);
+        var now = new Date();
+        var stamp =
+          now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        historyItems.unshift({
+          id: String(Date.now()),
+          savedAt: stamp,
+          summary: summary,
+          snapshot: JSON.parse(JSON.stringify(items))
+        });
+        if (historyItems.length > 100) {
+          historyItems = historyItems.slice(0, 100);
+        }
+        saveHistory();
+        renderHistory();
+        showToast("💾 已複製並存入歷史紀錄！");
+      });
+
+      document.getElementById("historyList").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-haction]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-haction");
+        var hid = btn.getAttribute("data-hid");
+        var target = historyItems.find(function (h) { return h.id === hid; });
+        if (!target) return;
+
+        if (act === "copy") {
+          copyText(target.summary);
+        } else if (act === "restore") {
+          if (target.snapshot && Array.isArray(target.snapshot)) {
+            items = JSON.parse(JSON.stringify(target.snapshot));
+            saveData();
+            renderAll();
+            showToast("↩ 已還原至目前備忘清單！");
+          }
+        }
+      });
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", function () {
+        if (!historyItems.length) return;
+        historyItems = [];
+        saveHistory();
+        renderHistory();
+        showToast("🗑 已清空歷史紀錄");
+      });
+
+      /* 初始化 */
+      loadData();
+      resetForm();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
